@@ -3440,7 +3440,7 @@ class BaseMap(WGS84WebMercator):
     if (False in (k in infos_completed for k in ('source', 'layer',  'format', 'matrix', 'scale', 'topx', 'topy', 'width', 'height'))) or (False in (k in infos_completed for k in (('matrixset', 'style') if '{wmts}' in infos_completed.get('source', '') else ('basescale', )))):
       inc = True
       infos_completed.update(infos_base)
-    if (res := self._set_infos_mgm_pattern(infos_completed, matrix, local_pattern, local_store, key, referer, user_agent, basic_auth, extra_headers, only_local, next((pconnection for pconnection in pconnections if pconnection[0] is not None), pconnections[0]), infos_greedy, inc)) is None:
+    if (res := self._set_infos_mgm_pattern(infos_completed, matrix, local_pattern, local_store, key, referer, user_agent, basic_auth, extra_headers, only_local, next((pconnection for pconnection in pconnections if pconnection[0] is not None), pconnections[0]), infos_greedy, inc)) is None and (local_pattern is None or (res := self._set_infos_mgm_pattern(infos_completed, matrix, None, False, key, referer, user_agent, basic_auth, extra_headers, only_local, next((pconnection for pconnection in pconnections if pconnection[0] is not None), pconnections[0]), infos_greedy, inc)) is None):
       return None
     mgm, local_pattern = res
     linfos = [{**infos_completed} for i in range(number)]
@@ -3557,7 +3557,7 @@ class BaseMap(WGS84WebMercator):
 
   def ProvideTiles(self, infos, matrix, minx, miny, maxx, maxy, local_pattern=None, local_expiration=None, local_store=False, key=None, referer=None, user_agent='GPXTweaker', basic_auth=None, extra_headers=None, only_local=False, max_pending=None, threads=10):
     pconnections = [[None] for i in range(threads)]
-    if threads < 1 or minx >= maxx or miny >= maxy or (res := self._set_infos_mgm_pattern(infos, matrix, local_pattern, local_store, key, referer, user_agent, basic_auth, extra_headers, only_local, pconnections[-1])) is None:
+    if threads < 1 or minx >= maxx or miny >= maxy or ((res := self._set_infos_mgm_pattern(infos, matrix, local_pattern, local_store, key, referer, user_agent, basic_auth, extra_headers, only_local, pconnections[-1])) is None and (local_pattern is None or (res := self._set_infos_mgm_pattern(infos, matrix, None, False, key, referer, user_agent, basic_auth, extra_headers, only_local, pconnections[-1])) is None)):
       return None
     try:
       iscale = infos['scale']
@@ -10369,8 +10369,11 @@ class GPXTweakerWebInterfaceServer():
   '        background-color: rgba(0, 0, 0, 0);\r\n' \
   '        pointer-events: none;\r\n' \
   '      }\r\n' \
+  '      #handle *:not(#tlayer0) img.error {\r\n' \
+  '        visibility: hidden;\r\n' \
+  '      }\r\n' \
   '      @supports not (selector(*::-moz-color-swatch)) {\r\n' \
-  '        #handle img::before{\r\n' \
+  '        #handle #tlayer0 img.error::before{\r\n' \
   '          content: "";\r\n' \
   '          position: absolute;\r\n' \
   '          left: 1px;\r\n' \
@@ -12122,6 +12125,7 @@ class GPXTweakerWebInterfaceServer():
   '            const tlayer = document.createElement("span");\r\n' \
   '            tlayer.id = "tlayer" + l.toString();\r\n' \
   '            tlayer.classList.add("tlayer");\r\n' \
+  '            tlayer.addEventListener("error", function ({target}) {target.classList.add("error");}, true);\r\n' \
   '            handle.insertBefore(tlayer, handle.firstElementChild);\r\n' \
   '          }\r\n' \
   '        }\r\n' \
