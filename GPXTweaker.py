@@ -13102,11 +13102,7 @@ class GPXTweakerWebInterfaceServer():
   '        const filt = document.getElementById("attenuate").firstElementChild;\r\n' \
   '        Array.prototype.forEach.call(filt.firstElementChild.children, function(f) {f.setAttribute("offset", (1.0 - adjustment_a).toFixed(1)); f.setAttribute("amplitude", adjustment_a.toFixed(1)); f.setAttribute("exponent", adjustment_e.toFixed(1));});\r\n' \
   '        if (adjustment_a < 0.91 || adjustment_e < 0.91) {\r\n' \
-  '          if (! navigator_firefox) {\r\n' \
-  '            const nid = "attenuate" + (parseInt(filt.id.substring(9)) + 1).toString();\r\n' \
-  '            filt.id = nid;\r\n' \
-  '            viewpane.style.setProperty("--filter", "url(#" + nid + ")");\r\n' \
-  '          } else if ((viewpane.style.getPropertyValue("--filter") || "").length <= 4) {viewpane.style.setProperty("--filter", "url(#attenuate0)");}\r\n' \
+  '          if ((viewpane.style.getPropertyValue("--filter") || "").length <= 4) {viewpane.style.setProperty("--filter", "url(#attenuate0)");}\r\n' \
   '        } else {\r\n' \
   '          viewpane.style.setProperty("--filter", "none");\r\n' \
   '        }\r\n' \
@@ -20319,7 +20315,7 @@ class GPXTweakerWebInterfaceServer():
   '        const ctrack = create_track();\r\n' \
   '        ctrack.next();\r\n' \
   '        data_wait = dload.next();\r\n' \
-  '        const ppositionw = (navigator_firefox ? "pposition.w" : "1.0 / pposition.w");\r\n' \
+  '        const ppositionw = navigator_firefox && parseInt(navigator.userAgent.toLowerCase().match(/firefox\\/(\\d*)\\./)?.[1]) <= 161 ? "pposition.w" : "1.0 / pposition.w";\r\n' \
   '        const mview = device.createShaderModule({code: `\r\n' \
   '          @group(0) @binding(0) var<uniform> radius: f32;\r\n' \
   '          @group(0) @binding(1) var<uniform> lightmatrix: mat4x4f;\r\n' \
