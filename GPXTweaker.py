@@ -1,4 +1,4 @@
-# GPXTweaker v1.19.5 (https://github.com/PCigales/GPXTweaker)
+# GPXTweaker v1.19.6 (https://github.com/PCigales/GPXTweaker)
 # Copyright © 2022 PCigales
 # This program is licensed under the GNU GPLv3 copyleft license (see https://www.gnu.org/licenses)
 
@@ -7589,12 +7589,8 @@ class WGS84Track(WGS84WebMercator):
         f_to_s6 = lambda f: ('%.6f' % f).rstrip('0').rstrip('.')
         f_to_s1 = lambda f: '' if f == '' else ('%.1f' % f).rstrip('0').rstrip('.')
         s, sp = track.Pts[0], preserved_points[0]
-        if not self.UpdateGPX('%s\r\n%s\r\n=\r\n%s=\r\n%s' % (track.Name, track.Desc, (''.join('%d&%s&%s&%s&%s&%s\r\n' % (i, f_to_s6(w[0]), f_to_s6(w[1]), f_to_s1(w[2]), urllib.parse.quote(w[3]), urllib.parse.quote(w[4])) for i, w in track.Wpts) if preserve_waypoints else ''), ''.join('-\r\n%s' % ''.join('%d&%s&%s&%s&%s&%s\r\n' % (i, f_to_s6(p[0]), f_to_s6(p[1]), f_to_s1(p[2]), f_to_s1(p[3]), urllib.parse.quote(p[4])) for i, p in (s[p] for p in sp)) for s, sp in zip(track.Pts, preserved_points)))):
+        if not self.UpdateGPX('%s\r\n%s\r\n%s\r\n=\r\n%s=\r\n%s' % (track.Name, track.Desc, track.Color, (''.join('%d&%s&%s&%s&%s&%s\r\n' % (i, f_to_s6(w[0]), f_to_s6(w[1]), f_to_s1(w[2]), urllib.parse.quote(w[3]), urllib.parse.quote(w[4])) for i, w in track.Wpts) if preserve_waypoints else ''), ''.join('-\r\n%s' % ''.join('%d&%s&%s&%s&%s&%s\r\n' % (i, f_to_s6(p[0]), f_to_s6(p[1]), f_to_s1(p[2]), f_to_s1(p[3]), urllib.parse.quote(p[4])) for i, p in (s[p] for p in sp)) for s, sp in zip(track.Pts, preserved_points)))):
           raise
-        if track.Color:
-          self.OTrack = self.Track
-          if not self.UpdateGPX('color=%s' % track.Color):
-            raise
       else:
         self.intern_dict = track.intern_dict
         self._intern()
@@ -26273,7 +26269,7 @@ class GPXTweakerWebInterfaceServer():
 
 
 if __name__ == '__main__':
-  print('GPXTweaker v1.19.4 (https://github.com/PCigales/GPXTweaker)    Copyright © 2022 PCigales')
+  print('GPXTweaker v1.19.6 (https://github.com/PCigales/GPXTweaker)    Copyright © 2022 PCigales')
   print(LSTRINGS['parser']['license'])
   print('')
   formatter = lambda prog: argparse.HelpFormatter(prog, max_help_position=50, width=119)
