@@ -6620,6 +6620,7 @@ class ExpatGPXBuilder:
 
   def Parse(self, xmlstring):
     self.NewParser()
+    self.CurNode = self.Document = XMLDocument('1.0')
     try:
       self.Parser.Parse(xmlstring, True)
       if len(self.Document.childNodes) != 1:
@@ -6648,8 +6649,9 @@ class ExpatGPXBuilder:
     return doc
 
   def XmlDeclHandler(self, version, encoding, standalone):
-    self.Document = XMLDocument(version, encoding)
-    self.CurNode = self.Document
+    self.CurNode = document = self.Document
+    document.version = version
+    document.encoding = encoding
 
   def StartElementHandler(self, name, attributes):
     self.CurText = ''
