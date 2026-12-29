@@ -6590,6 +6590,8 @@ class ExpatGPXBuilder:
 
   def NewParser(self):
     self.__init__()
+    self.Document = XMLDocument('1.0')
+    self.CurNode = self.Document
     try:
       self.Parser = expat.ParserCreate(namespace_separator=' ', intern = self.intern_dict)
     except:
